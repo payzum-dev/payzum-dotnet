@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!--
+      net8.0 has everything in the BCL. netstandard2.0 is for consumers still on
+      .NET Framework or Unity, and there System.Text.Json is the one package
+      needed: it is Microsoft's, ships with every modern runtime, and it is the
+      alternative to hand-rolling a JSON parser.
+    -->
+    <TargetFrameworks>net8.0;netstandard2.0</TargetFrameworks>
+    <RootNamespace>Payzum</RootNamespace>
+    <AssemblyName>Payzum</AssemblyName>
+    <PackageId>Payzum</PackageId>
+    <Title>Payzum — crypto and stablecoin payments</Title>
+    <Description>Official .NET SDK for the Payzum payment API. Non-custodial crypto and stablecoin payments with exact decimal amounts, verified webhooks and a retry policy that cannot double-charge.</Description>
+    <Authors>Payzum</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://payzum.com</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/payzum-dev/payzum-dotnet</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>payzum;payments;crypto;stablecoin;usdc;usdt;webhooks</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../icon.png" Pack="true" PackagePath="/" Condition="Exists('../../icon.png')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Payzum.Tests" />
+  </ItemGroup>
+
+</Project>
