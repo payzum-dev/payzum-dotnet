@@ -1,0 +1,64 @@
+name: Release
+
+# Publishes to nuget.org over Trusted Publishing (OIDC): no API key is stored in
+# this repository. nuget.org holds a policy that accepts exactly this workflow
+# file, in this repository, and nothing else.
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: 'Pack and verify without pushing'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Pack, test and publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.3.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: |
+            8.0.x
+
+      - name: Restore
+        run: dotnet restore Payzum.sln
+
+      - name: Test
+        run: dotnet test Payzum.sln --no-restore --configuration Release
+
+      - name: Pack
+        run: dotnet pack src/Payzum/Payzum.csproj --configuration Release --no-restore --output out
+
+      - name: Inspect the package
+        run: |
+          ls -l out
+          version=$(grep -oPm1 '(?<=<Version>)[^<]+' src/Payzum/Payzum.csproj || echo unknown)
+          echo "declared version: $version"
+          test -f "out/Payzum.$version.nupkg" || { echo "packed version does not match the declared $version"; exit 1; }
+
+      - name: Log in to nuget.org with OIDC
+        if: ${{ github.event_name == 'push' || inputs.dry-run == false }}
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: payzum
+
+      - name: Push
+        if: ${{ github.event_name == 'push' || inputs.dry-run == false }}
+        run: |
+          dotnet nuget push out/Payzum.*.nupkg \
+            --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
